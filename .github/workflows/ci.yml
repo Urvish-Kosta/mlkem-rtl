@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y verilator gcc-riscv64-unknown-elf
+      - run: pip install -r requirements.txt
+      - run: make test
+      - run: make leakage
+      - run: make mutants
+      - run: make synth
+      - name: Published results match this run
+        run: make report && git diff --exit-code README.md docs
